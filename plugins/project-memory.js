@@ -132,6 +132,42 @@ function findDir(id) {
   return readMetaDir(id)
 }
 
+function readMeta(dir) {
+  try {
+    return JSON.parse(readFileSync(join(dir, "project.json"), "utf8"))
+  } catch {
+    return null
+  }
+}
+
+// 已有项目优先复用：远端后加、远端改名、提交变化时都不重新换身份
+// 多个目录指向同一项目时，远端匹配优先，其次首个提交，最后才是路径
+function findExistingDir(root, remote, rootCommit) {
+  let bestDir = null
+  let bestScore = 0
+  let bestTime = 0
+  try {
+    for (const entry of readdirSync(MEMORY_ROOT, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue
+      const dir = join(MEMORY_ROOT, entry.name)
+      const meta = readMeta(dir)
+      if (!meta) continue
+      let score = 0
+      if (remote && meta.remote && normalizeRemote(meta.remote) === normalizeRemote(remote)) score = 4
+      else if (rootCommit && meta.rootCommit === rootCommit) score = 3
+      else if (meta.root && canonical(meta.root) === canonical(root) && meta.remote) score = 2
+      else if (meta.root && canonical(meta.root) === canonical(root)) score = 1
+      const time = Date.parse(meta.updatedAt || "") || 0
+      if (score > bestScore || (score === bestScore && score > 0 && time > bestTime)) {
+        bestScore = score
+        bestTime = time
+        bestDir = dir
+      }
+    }
+  } catch {}
+  return bestScore > 0 ? bestDir : null
+}
+
 // 旧版按路径哈希建的目录 通过旧索引找回来 不批量重命名
 function legacyDir(root) {
   try {
@@ -196,7 +232,21 @@ function resolveProject(directory) {
   const rootCommit =
     ((sh(root, ["rev-list", "--max-parents=0", "HEAD"]) || "").split(/\r?\n/).filter(Boolean).sort()[0]) || null
 
-  // 优先远端 其次首个提交 最后才退回路径 这样移动项目不会换记忆目录
+  // 已有目录优先复用，避免远端后加或改名导致同一项目换身份
+  const existingDir = findExistingDir(root, remote, rootCommit)
+  if (existingDir) {
+    const meta = readMeta(existingDir) || {}
+    const id = meta.id || createHash("sha1")
+      .update(`path:${canonical(root)}`)
+      .digest("hex")
+      .slice(0, 8)
+    const name = safeName(basename(root))
+    const project = { root, id, name, dir: existingDir, remote, rootCommit }
+    writeMeta(existingDir, project)
+    return project
+  }
+
+  // 新项目才按远端、首个提交、路径的顺序生成身份
   const source = remote
     ? `remote:${normalizeRemote(remote)}`
     : rootCommit
