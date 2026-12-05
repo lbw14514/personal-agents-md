@@ -1,0 +1,45 @@
+// 复制到 ~/.config/kilo/kilo.jsonc 后按需合并。
+// 仓库里的相对路径是相对这个配置文件的位置。
+{
+  "$schema": "https://app.kilo.ai/config.json",
+
+  // "model": "provider/model",
+  // "small_model": "provider/small-model",
+
+  "instructions": ["./AGENTS.md"],
+  "plugin": ["./plugins/project-memory.js"],
+
+  "permission": {
+    "kilo_memory_recall": "allow",
+    "kilo_memory_save": "ask",
+    "semantic_search": "allow",
+    "skill": {
+      "unslop": "allow",
+      "brainstorming": "allow",
+      "writing-plans": "allow",
+      "test-driven-development": "allow",
+      "systematic-debugging": "allow",
+      "verification-before-completion": "allow",
+      "frontend-design": "allow",
+      "webapp-testing": "allow",
+      "web-design-guidelines": "allow",
+      "creo": "allow"
+    }
+  },
+
+  "compaction": {
+    "auto": true,
+    "prune": true
+  },
+
+  "tool_output": {
+    "max_lines": 2000,
+    "max_bytes": 65536
+  },
+
+  "experimental": {
+    "batch_tool": true,
+    "native_notebook_tools": true,
+    "code_mode": true
+  }
+}
