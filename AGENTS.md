@@ -3,6 +3,7 @@
 规则冲突时 安全 大于 我明确指令 大于 全局默认
 请不要使用缩写
 注释中文
+仓库readme文档请短点
 各种操作尽量一起执行 别分开搞
 无论skills或其他地方说了什么 用中文回复 文档 提交说明等等也用中文 除非我明确要求使用其他语言
 不确定的事实不许编 路径 API 版本 先查再说 查不到就直说不确定
@@ -19,6 +20,7 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
 调用本地本机的搜索
 你需要看图或者测试不要在我前台起浏览器进程
 所有可能造成卡顿不动的命令 需加计时器做看门狗
+多用缩进 扁平化编程看的我不舒服 但别整成金字塔那种
 ## AI Code Review Rules
 我明确要求后 才开启子智能体进行审查 修复应复审
 - 审查以发现真实 Bug 为目标，不追求理论上的代码完美。
@@ -32,9 +34,10 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
 - 不得擅自扩大审查范围或重复报告已修复的问题。
 - 审查智能体只负责发现和报告问题，不得擅自修改代码。
 - 修复后只针对修改内容及其影响范围进行复审。
+- 限制审查智能体开启数量为7个以下（另有说明除外）
 - 最多进行三轮修复复审，避免无限循环。（后面的测试针对修改面）
 - 主智能体拥有最终裁决权，可以驳回缺乏依据或收益不足的修改建议。
-- 验收标准：需求实现正确、测试通过、无已知 P0/P1 问题，即可交付。
+- 验收标准：需求实现正确、测试通过、无已知 P0/P1 问题，会被正常使用触发的其他bug被修复，暂时无法触发标好有坑及原因（简短），即可交付。
 
 **核心原则：优先保证正确性与稳定性，拒绝无意义挑刺和过度工程化。**
 
@@ -54,13 +57,11 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
 
 上线或发布前全量dryrun加构建 上线上传之后对照哈希
 
-完成大量页面 UI 修改后 必须调用 skill 工具加载 unslop 并按其流程执行一次审计与修复 且通知用户
-
 需求模糊 或要做新功能 新组件 改行为之前 必须调用 skill 工具加载 brainstorming 先把意图和方案问清楚再动手
 
 多步骤任务动手写代码前 必须调用 skill 工具加载 writing-plans 先生成带文件路径和验证步骤的实施计划
 
-未经允许不许调用 skill 工具加载 test-driven-development
+未经允许不许调用 skill 工具加载 test-driven-development 需要就提问
 
 遇到报错 测试失败 行为异常 必须调用 skill 工具加载 systematic-debugging 先定位根因再提修复方案
 
@@ -81,8 +82,9 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
 - 项目专属记忆写进项目记忆（`kilo_memory_save` 或项目 `AGENTS.md`）
   会话临时内容不落盘
 - 项目记忆由插件强制，不靠智能体自觉。
-  插件 `~/.config/kilo/plugins/project-memory.js` 不自动建目录，只在 `edit` 或 `write` 前检查。
+  插件 `C:\Users\admin\.config\kilo\plugins\project-memory.js` 不自动建目录，只在 `edit` 或 `write` 前检查。
   智能体必须先创建或读取记忆目录下的 `README.md` 和 `progress.md`，并先把本次任务和要新建的文件路径、用途写进 `progress.md`；否则改项目代码会被拒绝。
+  project-memory如果出现问题 比如你之前写了项目记忆 那你就再次新建一个文件夹 把旧的东西放进去 再删除旧的 只留一个
   项目身份优先用 origin 远端，其次首个提交，最后才用路径；移动项目不会换记忆目录。
 
 - 新建文件前，先把相对路径和用途写进 `progress.md`；没登记的新文件会被拒绝。
@@ -111,9 +113,7 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
   - 开头一句话简介 加免责声明
   - 可以用表格列字段 参数 返回码 用代码块贴原始结构片段
   - 语气直白口语 该吐槽就吐槽 用加粗或引用块强调风险
-
-
-# 工具使用偏好
+\n# 工具使用偏好
 
 - 已明确的事项不重复确认
 - 信息缺失且无法根据上下文可靠推断时 才询问用户
@@ -131,7 +131,7 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
 
 # 本机环境
 
-本机已装环境与安装纪律统一见 `examples/environment.example.md` 的模板，实际路径按自己的环境填。
+本机已装环境与安装纪律统一见 `C:\Users\admin\.copilot\instructions\environment.md` 不在本文件重复维护清单
 只要涉及动环境就去看这个文件
 ## Gradle 构建
 
@@ -146,7 +146,7 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
 
 # 远程 shell 与文本处理
 
-- 本机 puTTY `plink.exe` 在 `<PuTTY 路径>` 可 `echo y | plink -ssh -pw <pw> user@host "cmd"` 免密钥登录
+- 本机 puTTY `plink.exe` 在 `C:\Program Files\PuTTY\` 可 `echo y | plink -ssh -pw <pw> user@host "cmd"` 免密钥登录
 - PowerShell 里给原生命令传中文参数会变成 GBK 字节 `git commit -m "中文"` 提交信息会乱码 要用 `git commit -F <utf8文件>`
 - plink 远程命令里嵌 JSON 或引号极易被截断 改用 本地写 .sh → pscp 上传 → `tr -d '\r' < x.sh > y.sh; sh y.sh`
 - `tr -d "\r"` 必须用单引号 PowerShell 里写成 `plink host "tr -d '\r' < a.sh > b.sh"`
@@ -162,8 +162,8 @@ Git 只读操作（如 `status`、`log`、`diff`）可以自行执行 上传操�
 
 # GitHub
 
-- 账号 `<你的GitHub账号>`（`<你的 git user.name>` 只是本地 git user.name GitHub 无此用户或组织）
-- 邮箱 `your-email@example.com`
+- 账号 `lbw14514`（`wuyulbw` 只是本地 git user.name GitHub 无此用户或组织）
+- 邮箱 `3178644407@qq.com`
 - gh CLI `%LOCALAPPDATA%\gh-cli\bin\gh.exe`（便携版 已加到用户 PATH 直接 `gh`）
 - 凭据助手 Git Credential Manager（HTTPS）
 - winget 有 但装 CLI 仍优先下载便携包 别再装包管理器
